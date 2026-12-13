@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "FinOps Enterprise - Assignment 3",
-    "description": "Risk assessment, approval workflow and transaction processing demonstration. Run migrate and seed first; use the returned workflow IDs for decisions.",
+    "description": "Risk assessment, approval workflow, and transaction processing. Create a session using the seeded demo credentials before calling protected API requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,9 +16,58 @@
     {
       "key": "workflowId",
       "value": ""
+    },
+    {
+      "key": "actorId",
+      "value": "ACTOR-SYSTEM-001"
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Create session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"actorId\":\"{{actorId}}\",\"password\":\"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/session"
+          }
+        },
+        {
+          "name": "Current identity",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
     {
       "name": "Health and dashboards",
       "item": [
@@ -110,10 +159,6 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
-              },
-              {
-                "key": "X-Actor-Id",
-                "value": "ACTOR-POLICY-001"
               }
             ],
             "body": {

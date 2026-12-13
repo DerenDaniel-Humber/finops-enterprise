@@ -1,9 +1,20 @@
 {
   "name": "finops-enterprise",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Northbridge Commercial Bank financial operations and risk controls demonstration",
-  "workspaces": ["server", "web"],
-  "scripts": {"dev": "concurrently \"npm run dev -w server\" \"npm run dev -w web\"", "build": "npm run build -w web", "start": "npm start -w server", "test": "npm test -w server"},
-  "devDependencies": {"concurrently": "^9.1.2"}
+  "description": "Financial operations, simulated external integration and MongoDB-backed reporting academic demonstration",
+  "workspaces": [
+    "server",
+    "web",
+    "financial-service"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w web\" \"npm start -w financial-service\"",
+    "build": "npm run build -w web",
+    "start": "npm start -w server",
+    "test": "npm test -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }

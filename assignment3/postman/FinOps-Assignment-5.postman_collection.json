@@ -1,0 +1,545 @@
+{
+  "info": {
+    "name": "FinOps Enterprise - Assignment 5",
+    "description": "Authenticate with a seeded demo user before calling protected endpoints. Session cookies are managed by the Postman cookie jar. Reports use MongoDB records; the external financial service is simulated.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3128/api/v1"
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "workflowId",
+      "value": ""
+    },
+    {
+      "key": "integrationId",
+      "value": ""
+    },
+    {
+      "key": "reportType",
+      "value": "financial"
+    },
+    {
+      "key": "actorId",
+      "value": "ACTOR-SYSTEM-001"
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Create session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"actorId\":\"{{actorId}}\",\"password\":\"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/session"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Session created\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current identity",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health and dashboards",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Operations dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard"
+          }
+        },
+        {
+          "name": "Risk dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/risk/dashboard"
+          }
+        },
+        {
+          "name": "Approval dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/approvals/dashboard"
+          }
+        },
+        {
+          "name": "Actionable queue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/approvals/queue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Core directories",
+      "item": [
+        {
+          "name": "Clients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clients?limit=20"
+          }
+        },
+        {
+          "name": "Accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/accounts?limit=20"
+          }
+        },
+        {
+          "name": "Transactions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/transactions?limit=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Risk policies and assessments",
+      "item": [
+        {
+          "name": "List policies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/risk-policies"
+          }
+        },
+        {
+          "name": "List assessments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/risk-assessments"
+          }
+        },
+        {
+          "name": "Create draft policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"CAD policy version\",\"currency\":\"CAD\"}"
+            },
+            "url": "{{baseUrl}}/risk-policies"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfer initiation and processing",
+      "item": [
+        {
+          "name": "Initiate transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "txn-demo-001"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sourceAccountId\":\"ACC-2001\",\"destinationAccountId\":\"ACC-2002\",\"amountMinor\":1250000,\"currency\":\"CAD\",\"reference\":\"Demo transfer\"}"
+            },
+            "url": "{{baseUrl}}/transactions"
+          }
+        },
+        {
+          "name": "Process transaction",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/transactions/{{transactionId}}/process"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approval workflow",
+      "item": [
+        {
+          "name": "List workflows",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/approval-workflows"
+          }
+        },
+        {
+          "name": "Workflow details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/approval-workflows/{{workflowId}}"
+          }
+        },
+        {
+          "name": "Approve stage as Olivia Chen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "decision-demo-001"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"actorId\":\"ACTOR-OPERATIONS-001\",\"decision\":\"Approved\",\"comments\":\"Reviewed against the client mandate.\"}"
+            },
+            "url": "{{baseUrl}}/approval-workflows/{{workflowId}}/decisions"
+          }
+        },
+        {
+          "name": "Escalate active stage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"actorId\":\"ACTOR-OPERATIONS-001\",\"reason\":\"Additional review required.\"}"
+            },
+            "url": "{{baseUrl}}/approval-workflows/{{workflowId}}/escalate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integration management",
+      "item": [
+        {
+          "name": "Integration overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/overview"
+          }
+        },
+        {
+          "name": "Get service configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/configuration"
+          }
+        },
+        {
+          "name": "Save service configuration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/integrations/configuration",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"baseUrl\": \"http://financial-service:4100\",\n  \"timeoutMs\": 5000,\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Test external service",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/test"
+          }
+        },
+        {
+          "name": "Verify simulated account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/integrations/accounts/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"DEMO-ACCOUNT-1001\",\n  \"currency\": \"CAD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get exchange rates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/exchange-rates"
+          }
+        },
+        {
+          "name": "List integration history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/history?limit=20"
+          }
+        },
+        {
+          "name": "Get integration details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/history/{{integrationId}}"
+          }
+        },
+        {
+          "name": "Get external transaction status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/integrations/transactions/{{transactionId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reporting and exports",
+      "item": [
+        {
+          "name": "Reporting overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/overview"
+          }
+        },
+        {
+          "name": "Financial report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/financial?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Financial report CSV export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/financial/export?format=csv"
+          }
+        },
+        {
+          "name": "Financial report PDF export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/financial/export?format=pdf"
+          }
+        },
+        {
+          "name": "Transactions report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/transactions?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Transactions report CSV export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/transactions/export?format=csv"
+          }
+        },
+        {
+          "name": "Transactions report PDF export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/transactions/export?format=pdf"
+          }
+        },
+        {
+          "name": "Clients report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/clients?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Clients report CSV export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/clients/export?format=csv"
+          }
+        },
+        {
+          "name": "Clients report PDF export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/clients/export?format=pdf"
+          }
+        },
+        {
+          "name": "Risk report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/risk?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Risk report CSV export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/risk/export?format=csv"
+          }
+        },
+        {
+          "name": "Risk report PDF export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/risk/export?format=pdf"
+          }
+        },
+        {
+          "name": "Approvals report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/approvals?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Approvals report CSV export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/approvals/export?format=csv"
+          }
+        },
+        {
+          "name": "Approvals report PDF export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/approvals/export?format=pdf"
+          }
+        },
+        {
+          "name": "Integrations report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/integrations?from=2026-01-01&to=2026-12-31"
+          }
+        },
+        {
+          "name": "Integrations report CSV export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/integrations/export?format=csv"
+          }
+        },
+        {
+          "name": "Integrations report PDF export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/integrations/export?format=pdf"
+          }
+        }
+      ]
+    }
+  ]
+}

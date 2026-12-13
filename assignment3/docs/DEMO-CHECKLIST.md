@@ -1,16 +1,20 @@
-# Assignment 3 demonstration checklist
+# Assignment 5 Demonstration Checklist
 
-Use the application after `docker compose up --build` completes. Capture real screenshots from the browser while following these steps and save them under `docs/screenshots/` before submitting.
+Start the complete application with `docker compose up --build -d`, sign in with a seeded demo account, and use only the fictional sample records. Capture genuine browser screenshots during the demonstration and save them under `docs/screenshots/` before submission. Screenshots are not included as completed evidence in this source archive.
 
-1. Show the Operations Dashboard with clients, accounts, seeded transfers, risk counts, and approval outcomes.
-2. Open each seeded transfer: `LOW-DEMO`, `MEDIUM-DEMO`, `HIGH-DEMO`, and `CRITICAL-DEMO`; capture its risk score, rules, and approval status.
-3. Attempt to process `MEDIUM-DEMO` while it is awaiting approval. Show the blocked response and unchanged transaction status.
-4. Approve the Medium workflow as Olivia Chen, then process the transfer and show its completed status.
-5. Approve the first High stage as Olivia Chen and show that the Senior Reviewer stage becomes active. Approve it as Daniel Brooks.
-6. Complete Critical approval as Daniel Brooks followed by Priya Shah.
-7. Reject one separate workflow and show that processing remains blocked.
-8. Escalate an active workflow and show the escalation reason, destination role, and continued processing block.
-9. Show the risk policy directory and a policy detail page with its version, thresholds, and rules.
-10. Restart the Compose services without deleting the volume and show that transaction and decision records remain present.
+1. Show the Operations Dashboard and existing client, account, transaction, risk, and approval functionality.
+2. Show a transaction blocked before its risk and approval requirements are satisfied.
+3. Complete approval, process an eligible transaction, and show its external reference.
+4. Open Integration Overview and run the external service connection test.
+5. Open Service Configuration as `ACTOR-SYSTEM-001` and show the endpoint, timeout, and enabled setting.
+6. Verify a simulated account and retrieve simulated exchange rates using the Postman collection.
+7. Open Integration History, filter by operation/status/date, and inspect one sanitized Integration Details record.
+8. Open Reporting Overview and visit each of the six report categories.
+9. Apply report filters and show that the summary, chart, and table respond to them.
+10. Export a filtered report as CSV and PDF.
+11. Show role-specific report/API denial, customer scoping to the assigned sample client, User Management, and the RBAC role page.
+12. Show the backend tests and frontend production build.
+13. Show the GitHub Actions run, container build/publish result, and deployment health check when deployment secrets are configured.
+14. Restart Compose without deleting its volume and confirm persisted transactions, approvals, integration logs, and configuration.
 
-Never present sample data as live bank data. The four clients, accounts, transactions, and reviewer identities are fictional demonstration records.
+Never present sample data as live bank data. The application data and simulated identities are fictional. Local session/JWT authentication is implemented; Keycloak and Google sign-in require the original Assignment 4 provider configuration and credentials, which were not available in this workspace.
