@@ -22,18 +22,27 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
-    entrypoint: ["/bin/bash", "-lc"]
-    command: |
-      mongosh --host mongo:27017 --quiet --eval 'if (!db.getSiblingDB("local").getCollection("system.replset").findOne()) { rs.initiate({_id: "rs0", members: [{_id: 0, host: "mongo:27017"}]}); }'
-      for i in $(seq 1 60); do
-        if mongosh --host mongo:27017 --quiet --eval 'db.hello().isWritablePrimary' | grep -qx true; then
-          echo "MongoDB replica set is ready."
-          exit 0
-        fi
-        sleep 2
-      done
-      echo "Timed out waiting for MongoDB replica set primary." >&2
-      exit 1
+    entrypoint: ["mongosh"]
+    command:
+      - --host
+      - mongo:27017
+      - --quiet
+      - --eval
+      - |
+        const hello = db.hello();
+        if (hello.setName !== "rs0") {
+          rs.initiate({_id: "rs0", members: [{_id: 0, host: "mongo:27017"}]});
+        }
+        for (let attempt = 0; attempt < 60; attempt += 1) {
+          const state = db.hello();
+          if (state.setName === "rs0" && state.isWritablePrimary === true) {
+            print("MongoDB replica set is ready.");
+            quit(0);
+          }
+          sleep(1000);
+        }
+        print("Timed out waiting for MongoDB replica set primary.");
+        quit(1);
     restart: "no"
   migrate:
     build:
